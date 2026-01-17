@@ -8,7 +8,7 @@
     body { font-family: system-ui, Arial, sans-serif; margin: 2rem; line-height: 1.4; }
     #title { margin-bottom: .5rem; }
     ul { list-style: none; padding-left: 0; }
-    li { padding: .4rem .6rem; border: 1px solid #e5e5e5; border-radius: 8px; margin: .4rem 0; }
+    li { padding: .4rem .6rem; border: 1px solid #e5e5e5; border-radius: 8px; margin: .4rem 0; cursor: pointer; }
     .done { text-decoration: line-through; opacity: .6; }
   </style>
 </head>
@@ -43,31 +43,42 @@
 
     // ===== Functions =====
     function randomColor() {
-        const n = Math.floor(Math.random() * 0xFFFFFF);
-        return "#" + n.toString(16).padStart(6, "0");
+      const n = Math.floor(Math.random() * 0xFFFFFF);
+      return "#" + n.toString(16).padStart(6, "0");
     }
 
     function updateTitle() {
       // TODO: set the title text to show the count, e.g., "My Items (N)"
       // Use items.length for N
-      titleEl.textContent = "My items" + items.length;
+      titleEl.textContent = `My Items (${items.length})`;
     }
 
     function render() {
       // TODO: clear the list (listEl.innerHTML = "")
       listEl.innerHTML = "";
+
       // TODO: loop over items and create an <li> for each:
-        li.textContent = item.name;
-        if(item.done == true){
-            li.class.add
-        }
-        li.dataset.id = item.id;
       //   - li.textContent = item.name
       //   - if item.done is true, add class "done"
       //   - store item.id on the li using li.dataset.id = item.id
       //   - (optional) set li.style.background = item.color
       // TODO: append each li to listEl
+      for (const item of items) {
+        const li = document.createElement("li");
+        li.textContent = item.name;
+
+        if (item.done === true) {
+          li.classList.add("done");
+        }
+
+        li.dataset.id = String(item.id);
+        li.style.background = item.color;
+
+        listEl.appendChild(li);
+      }
+
       // TODO: call updateTitle() at the end
+      updateTitle();
     }
 
     // ===== Events =====
@@ -76,15 +87,22 @@
       e.preventDefault();
       const name = nameInput.value.trim();
       if (!name) return;
+
       // TODO:
       // - push a new object into items: { id: nextId++, name, color: randomColor(), done: false }
       // - clear the input
       // - call render()
+      items.push({ id: nextId++, name, color: randomColor(), done: false });
+      nameInput.value = "";
+      render();
     });
 
     // 2) Delete last item on button click
     btnDeleteLast.addEventListener("click", () => {
       // TODO: remove the last element from items if any, then call render()
+      if (items.length === 0) return;
+      items.pop();
+      render();
     });
 
     // 3) Toggle "done" by clicking an item (event delegation on the <ul>)
@@ -93,6 +111,15 @@
       // - find the closest <li> (e.target.closest("li"))
       // - read its data-id, find the matching item in items
       // - flip item.done (true/false), then call render()
+      const li = e.target.closest("li");
+      if (!li || !listEl.contains(li)) return;
+
+      const id = Number(li.dataset.id);
+      const item = items.find((it) => it.id === id);
+      if (!item) return;
+
+      item.done = !item.done;
+      render();
     });
 
     // Initial paint
